@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="স্কিল ট্র্যাকার">
+<meta name="theme-color" content="#4F46E5">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>৩০-দিনের স্কিল ট্র্যাকার</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #F8FAFC; min-height: 100vh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* START SCREEN */
+  #start-screen {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .start-card {
+    background: white; border-radius: 24px; padding: 36px 28px;
+    max-width: 400px; width: 100%; text-align: center;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+  }
+  .start-emoji { font-size: 56px; margin-bottom: 14px; }
+  .start-title { font-size: 22px; font-weight: 800; color: #1e1b4b; margin-bottom: 6px; }
+  .start-sub { color: #6B7280; font-size: 14px; line-height: 1.6; margin-bottom: 4px; }
+  .start-sub2 { color: #9CA3AF; font-size: 13px; margin-bottom: 24px; }
+  .skill-targets { background: #F3F4F6; border-radius: 12px; padding: 14px 18px; margin-bottom: 22px; text-align: left; }
+  .skill-target-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+  .skill-target-row:last-child { margin-bottom: 0; }
+  .start-btn {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: white; border: none; border-radius: 14px; padding: 15px 32px;
+    font-size: 16px; font-weight: 700; cursor: pointer; width: 100%;
+    box-shadow: 0 4px 15px rgba(79,70,229,0.4);
+    -webkit-appearance: none;
+  }
+  .start-btn:active { transform: scale(0.98); }
+
+  /* MAIN APP */
+  #main-app { display: none; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4F46E5 100%);
+    padding: 16px 20px 20px; color: white;
+    padding-top: calc(16px + env(safe-area-inset-top));
+  }
+  .header-inner { max-width: 520px; margin: 0 auto; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .header-label { font-size: 11px; opacity: 0.75; margin-bottom: 2px; }
+  .header-title { font-size: 20px; font-weight: 700; }
+  .header-week { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+  .streak-box { text-align: right; }
+  .streak-num { font-size: 28px; font-weight: 800; }
+  .streak-label { font-size: 11px; opacity: 0.75; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.8; margin-bottom: 5px; margin-top: 14px; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.25); border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+  /* STATS ROW */
+  .stats-row { background: white; border-bottom: 1px solid #E5E7EB; }
+  .stats-inner { max-width: 520px; margin: 0 auto; padding: 10px 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .stat-box { text-align: center; padding: 6px 4px; }
+  .stat-num { font-size: 20px; font-weight: 800; }
+  .stat-unit { font-size: 10px; color: #9CA3AF; }
+  .stat-label { font-size: 10px; color: #6B7280; }
+
+  /* TABS */
+  .tabs { background: white; border-bottom: 1px solid #E5E7EB; position: sticky; top: 0; z-index: 10; }
+  .tabs-inner { max-width: 520px; margin: 0 auto; display: flex; }
+  .tab-btn {
+    flex: 1; padding: 11px 4px; border: none; background: none;
+    font-size: 12px; font-weight: 400; color: #6B7280;
+    border-bottom: 2px solid transparent; cursor: pointer;
+    -webkit-appearance: none;
+  }
+  .tab-btn.active { font-weight: 700; color: #4F46E5; border-bottom: 2px solid #4F46E5; }
+
+  /* CONTENT */
+  .content { max-width: 520px; margin: 0 auto; padding: 14px 14px 100px; }
+
+  /* CARDS */
+  .card { background: white; border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
+  /* DAY SELECTOR */
+  .day-selector { display: flex; align-items: center; gap: 10px; }
+  .day-nav-btn {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid #E5E7EB;
+    background: white; cursor: pointer; font-size: 20px; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+    -webkit-appearance: none;
+  }
+  .day-nav-btn:active { background: #F3F4F6; }
+  .day-info { flex: 1; text-align: center; }
+  .day-num { font-weight: 700; font-size: 15px; color: #1F2937; }
+  .today-badge {
+    margin-left: 6px; font-size: 10px; background: #EEF2FF; color: #4F46E5;
+    padding: 2px 7px; border-radius: 99px; font-weight: 600;
+  }
+  .day-week { font-size: 11px; color: #9CA3AF; margin-top: 2px; }
+
+  /* DAILY SUMMARY */
+  .daily-summary { border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .daily-summary.good { background: #ECFDF5; }
+  .daily-summary.mid { background: #FFFBEB; }
+  .daily-summary.low { background: #FEF2F2; }
+  .daily-mins-label { font-size: 12px; color: #6B7280; margin-bottom: 2px; }
+  .daily-mins-num { font-size: 26px; font-weight: 800; }
+  .daily-mins-unit { font-size: 13px; font-weight: 400; }
+  .daily-status-icon { font-size: 24px; }
+  .daily-target-label { font-size: 11px; color: #9CA3AF; }
+
+  /* SKILL CARDS */
+  .skill-header { display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center; }
+  .skill-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .skill-target-label { font-size: 11px; font-weight: 600; }
+  .pbar-wrap { border-radius: 99px; overflow: hidden; }
+  .pbar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+  .skill-input-row { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+  .min-input {
+    flex: 1; padding: 11px 14px; border-radius: 10px; border: 2px solid #E5E7EB;
+    font-size: 18px; font-weight: 600; color: #1F2937; outline: none; text-align: center;
+    -webkit-appearance: none; appearance: none;
+  }
+  .remaining { font-size: 12px; color: #9CA3AF; min-width: 65px; text-align: right; }
+  .quick-btns { display: flex; gap: 6px; margin-top: 8px; }
+  .quick-btn {
+    flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid #E5E7EB;
+    background: white; color: #9CA3AF; font-size: 12px; cursor: pointer;
+    -webkit-appearance: none;
+  }
+  .quick-btn:active { opacity: 0.7; }
+  .quick-btn.selected { font-weight: 700; }
+
+  /* NOTE */
+  .note-label { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 8px; display: block; }
+  .note-textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 2px solid #E5E7EB;
+    font-size: 14px; resize: none; height: 80px; outline: none; color: #374151;
+    font-family: inherit;
+  }
+  .note-textarea:focus { border-color: #4F46E5; }
+
+  /* SAVE BTN */
+  .save-btn {
+    width: 100%; padding: 15px; background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: white; border: none; border-radius: 14px; font-size: 16px;
+    font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+    -webkit-appearance: none;
+  }
+  .save-btn.saved { background: #10B981; }
+  .save-btn:active { transform: scale(0.98); }
+
+  /* PROGRESS */
+  .skill-progress-card .sp-header { display: flex; justify-content: space-between; margin-bottom: 4px; align-items: center; }
+  .skill-progress-card .sp-name { font-weight: 700; font-size: 14px; }
+  .skill-progress-card .sp-pct { font-weight: 800; font-size: 16px; }
+  .skill-progress-card .sp-stats { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #6B7280; }
+  .week-row { margin-bottom: 10px; }
+  .week-row-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .week-name { font-size: 13px; }
+  .week-stats { font-size: 11px; color: #9CA3AF; }
+  .motive-card {
+    background: linear-gradient(135deg, #1e1b4b, #4F46E5);
+    border-radius: 16px; padding: 20px; color: white; text-align: center;
+  }
+  .motive-icon { font-size: 30px; margin-bottom: 8px; }
+  .motive-text { font-size: 14px; line-height: 1.6; }
+
+  /* CALENDAR */
+  .cal-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .cal-day {
+    aspect-ratio: 1; border-radius: 9px; border: 2px solid transparent;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    -webkit-appearance: none;
+  }
+  .cal-day:active { transform: scale(0.92); }
+  .cal-day .sub { font-size: 8px; }
+  .legend { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #6B7280; }
+  .legend-dot { width: 11px; height: 11px; border-radius: 3px; }
+  .note-item { padding: 10px 12px; background: #F8FAFC; border-radius: 10px; margin-bottom: 8px; border-left: 3px solid #4F46E5; }
+  .note-item-day { font-size: 11px; color: #9CA3AF; margin-bottom: 3px; }
+  .note-item-text { font-size: 13px; color: #374151; line-height: 1.5; }
+  .empty-notes { font-size: 13px; color: #9CA3AF; text-align: center; padding: 20px 0; }
+  .section-title { font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 12px; }
+  .hidden { display: none !important; }
+
+  /* Install banner */
+  #install-banner {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(135deg, #1e1b4b, #4F46E5);
+    color: white; padding: 14px 20px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 100; box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+  }
+  #install-banner.hidden { display: none !important; }
+  .install-text { font-size: 13px; line-height: 1.4; }
+  .install-text b { font-size: 14px; display: block; margin-bottom: 2px; }
+  .install-btn {
+    background: white; color: #4F46E5; border: none; border-radius: 10px;
+    padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    flex-shrink: 0; margin-left: 12px;
+  }
+  .install-close {
+    background: none; border: none; color: rgba(255,255,255,0.6);
+    font-size: 20px; cursor: pointer; padding: 0 0 0 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="start-card">
+    <div class="start-emoji">🎯</div>
+    <h1 class="start-title">৩০-দিনের স্কিল ট্র্যাকার</h1>
+    <p class="start-sub">ইংরেজি · AI টুলস · সাধারণ জ্ঞান</p>
+    <p class="start-sub2">প্রতিদিন ২–২.৫ ঘণ্টা প্র্যাকটিস ট্র্যাক করুন</p>
+    <div class="skill-targets">
+      <div class="skill-target-row"><span>🔵 ইংরেজি</span><span style="color:#3B82F6;font-weight:700;">৪০ মিনিট/দিন</span></div>
+      <div class="skill-target-row"><span>🤖 AI টুলস</span><span style="color:#8B5CF6;font-weight:700;">৫০ মিনিট/দিন</span></div>
+      <div class="skill-target-row"><span>🌍 সাধারণ জ্ঞান</span><span style="color:#10B981;font-weight:700;">৩০ মিনিট/দিন</span></div>
+    </div>
+    <button class="start-btn" onclick="startTracker()">আজ থেকে শুরু করুন 🚀</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app">
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <div class="header-label">৩০-দিনের স্কিল ট্র্যাকার</div>
+          <div class="header-title">আজ দিন <span id="hd-day">1</span>/৩০</div>
+          <div class="header-week" id="hd-week">সপ্তাহ ১ · ভিত্তি তৈরি</div>
+        </div>
+        <div class="streak-box">
+          <div class="streak-num" id="hd-streak">0</div>
+          <div class="streak-label">🔥 দিন streak</div>
+        </div>
+      </div>
+      <div class="progress-label">
+        <span>সামগ্রিক অগ্রগতি</span>
+        <span id="hd-progress-label">1/৩০ দিন</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="hd-progress-bar" style="background:rgba(255,255,255,0.9);width:3%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stats-inner">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-days" style="color:#4F46E5">0</div>
+        <div class="stat-unit">দিন</div><div class="stat-label">সক্রিয় দিন</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-hours" style="color:#10B981">0</div>
+        <div class="stat-unit">ঘণ্টা</div><div class="stat-label">মোট সময়</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-streak" style="color:#F59E0B">0</div>
+        <div class="stat-unit">দিন 🔥</div><div class="stat-label">Streak</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tabs-inner">
+      <button class="tab-btn active" onclick="switchTab('today')">📝 আজকের লগ</button>
+      <button class="tab-btn" onclick="switchTab('progress')">📊 অগ্রগতি</button>
+      <button class="tab-btn" onclick="switchTab('calendar')">📅 ক্যালেন্ডার</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- TODAY TAB -->
+    <div id="tab-today">
+      <div class="card day-selector">
+        <button class="day-nav-btn" onclick="changeViewDay(-1)">‹</button>
+        <div class="day-info">
+          <div class="day-num">দিন <span id="vd-num">1</span>
+            <span class="today-badge" id="vd-today-badge">আজ</span>
+          </div>
+          <div class="day-week" id="vd-week">সপ্তাহ ১ · ভিত্তি তৈরি</div>
+        </div>
+        <button class="day-nav-btn" onclick="changeViewDay(1)">›</button>
+      </div>
+
+      <div class="daily-summary low" id="daily-summary">
+        <div>
+          <div class="daily-mins-label">আজকের মোট প্র্যাকটিস</div>
+          <div class="daily-mins-num" id="ds-total">0 <span class="daily-mins-unit">মিনিট</span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="daily-status-icon" id="ds-icon">❌</div>
+          <div class="daily-target-label">লক্ষ্য: ১২০ মিনিট</div>
+        </div>
+      </div>
+
+      <!-- English -->
+      <div class="card">
+        <div class="skill-header">
+          <div class="skill-name"><span>🔵</span> ইংরেজি</div>
+          <div class="skill-target-label" style="color:#3B82F6">লক্ষ্য: ৪০ মিনিট</div>
+        </div>
+        <div class="pbar-wrap" style="background:#E5E7EB;height:8px;">
+          <div class="pbar-fill" id="pb-english" style="background:#3B82F6;width:0%"></div>
+        </div>
+        <div class="skill-input-row">
+          <input class="min-input" type="number" inputmode="numeric" id="inp-english" min="0" max="180" placeholder="মিনিট" oninput="updateSkillInput('english')">
+          <div class="remaining" id="rem-english">৪০ বাকি</div>
+        </div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="setQuick('english',15)">15মি</button>
+          <button class="quick-btn" onclick="setQuick('english',30)">30মি</button>
+          <button class="quick-btn" onclick="setQuick('english',45)">45মি</button>
+          <button class="quick-btn" onclick="setQuick('english',60)">60মি</button>
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="card">
+        <div class="skill-header">
+          <div class="skill-name"><span>🤖</span> AI টুলস</div>
+          <div class="skill-target-label" style="color:#8B5CF6">লক্ষ্য: ৫০ মিনিট</div>
+        </div>
+        <div class="pbar-wrap" style="background:#E5E7EB;height:8px;">
+          <div class="pbar-fill" id="pb-ai" style="background:#8B5CF6;width:0%"></div>
+        </div>
+        <div class="skill-input-row">
+          <input class="min-input" type="number" inputmode="numeric" id="inp-ai" min="0" max="180" placeholder="মিনিট" oninput="updateSkillInput('ai')">
+          <div class="remaining" id="rem-ai">৫০ বাকি</div>
+        </div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="setQuick('ai',15)">15মি</button>
+          <button class="quick-btn" onclick="setQuick('ai',30)">30মি</button>
+          <button class="quick-btn" onclick="setQuick('ai',45)">45মি</button>
+          <button class="quick-btn" onclick="setQuick('ai',60)">60মি</button>
+        </div>
+      </div>
+
+      <!-- GK -->
+      <div class="card">
+        <div class="skill-header">
+          <div class="skill-name"><span>🌍</span> সাধারণ জ্ঞান</div>
+          <div class="skill-target-label" style="color:#10B981">লক্ষ্য: ৩০ মিনিট</div>
+        </div>
+        <div class="pbar-wrap" style="background:#E5E7EB;height:8px;">
+          <div class="pbar-fill" id="pb-gk" style="background:#10B981;width:0%"></div>
+        </div>
+        <div class="skill-input-row">
+          <input class="min-input" type="number" inputmode="numeric" id="inp-gk" min="0" max="180" placeholder="মিনিট" oninput="updateSkillInput('gk')">
+          <div class="remaining" id="rem-gk">৩০ বাকি</div>
+        </div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="setQuick('gk',15)">15মি</button>
+          <button class="quick-btn" onclick="setQuick('gk',30)">30মি</button>
+          <button class="quick-btn" onclick="setQuick('gk',45)">45মি</button>
+          <button class="quick-btn" onclick="setQuick('gk',60)">60মি</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="note-label">📝 আজকের নোট (কী শিখলেন?)</label>
+        <textarea class="note-textarea" id="inp-note" placeholder="আজকে কী শিখলেন সংক্ষেপে লিখুন..."></textarea>
+      </div>
+
+      <button class="save-btn" id="save-btn" onclick="saveDay()">💾 আজকের লগ সেভ করুন</button>
+    </div>
+
+    <!-- PROGRESS TAB -->
+    <div id="tab-progress" class="hidden">
+      <div class="card skill-progress-card">
+        <div class="sp-header">
+          <div class="sp-name">🔵 ইংরেজি</div>
+          <div class="sp-pct" style="color:#3B82F6" id="prog-pct-english">0%</div>
+        </div>
+        <div class="pbar-wrap" style="background:#E5E7EB;height:10px;">
+          <div class="pbar-fill" id="prog-pb-english" style="background:#3B82F6;width:0%"></div>
+        </div>
+        <div class="sp-stats">
+          <span>মোট: <b id="prog-total-english">0 ঘণ্টা</b></span>
+          <span>গড়: <b id="prog-avg-english">0 মি/দিন</b></span>
+          <span>লক্ষ্য: <b>৪০ মি/দিন</b></span>
+        </div>
+      </div>
+      <div class="card skill-progress-card">
+        <div class="sp-header">
+          <div class="sp-name">🤖 AI টুলস</div>
+          <div class="sp-pct" style="color:#8B5CF6" id="prog-pct-ai">0%</div>
+        </div>
+        <div class="pbar-wrap" style="background:#E5E7EB;height:10px;">
+          <div class="pbar-fill" id="prog-pb-ai" style="background:#8B5CF6;width:0%"></div>
+        </div>
+        <div class="sp-stats">
+          <span>মোট: <b id="prog-total-ai">0 ঘণ্টা</b></span>
+          <span>গড়: <b id="prog-avg-ai">0 মি/দিন</b></span>
+          <span>লক্ষ্য: <b>৫০ মি/দিন</b></span>
+        </div>
+      </div>
+      <div class="card skill-progress-card">
+        <div class="sp-header">
+          <div class="sp-name">🌍 সাধারণ জ্ঞান</div>
+          <div class="sp-pct" style="color:#10B981" id="prog-pct-gk">0%</div>
+        </div>
+        <div class="pbar-wrap" style="background:#E5E7EB;height:10px;">
+          <div class="pbar-fill" id="prog-pb-gk" style="background:#10B981;width:0%"></div>
+        </div>
+        <div class="sp-stats">
+          <span>মোট: <b id="prog-total-gk">0 ঘণ্টা</b></span>
+          <span>গড়: <b id="prog-avg-gk">0 মি/দিন</b></span>
+          <span>লক্ষ্য: <b>৩০ মি/দিন</b></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">📅 সাপ্তাহিক সারসংক্ষেপ</div>
+        <div id="weekly-breakdown"></div>
+      </div>
+      <div class="motive-card">
+        <div class="motive-icon" id="motive-icon">💪</div>
+        <div class="motive-text" id="motive-text">প্রতিদিন একটু একটু করে এগিয়ে যান — ধারাবাহিকতাই সাফল্যের চাবিকাঠি।</div>
+      </div>
+    </div>
+
+    <!-- CALENDAR TAB -->
+    <div id="tab-calendar" class="hidden">
+      <div class="card">
+        <div class="section-title">৩০ দিনের ক্যালেন্ডার</div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#10B981"></div> সম্পূর্ণ</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#FCD34D"></div> আংশিক</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#FCA5A5"></div> মিস</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F3F4F6"></div> আসেনি</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">📝 সাম্প্রতিক নোট</div>
+        <div id="recent-notes"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner" class="hidden">
+  <div class="install-text">
+    <b>📲 হোম স্ক্রিনে যোগ করুন</b>
+    অ্যাপের মতো ব্যবহার করুন
+  </div>
+  <button class="install-btn" onclick="installApp()">যোগ করুন</button>
+  <button class="install-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<script>
+const DAILY_TARGET = 120;
+const SKILL_TARGETS = { english: 40, ai: 50, gk: 30 };
+const WEEK_LABELS = ["ভিত্তি তৈরি", "গভীরতা বাড়ানো", "প্র্যাকটিক্যাল", "আউটপুট তৈরি"];
+
+let currentDay = 1, viewDay = 1, logs = {};
+let deferredPrompt = null;
+
+// PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('st-install-dismissed')) {
+    document.getElementById('install-banner').classList.remove('hidden');
+  }
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  }
+  document.getElementById('install-banner').classList.add('hidden');
+}
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.add('hidden');
+  localStorage.setItem('st-install-dismissed', '1');
+}
+
+// STORAGE
+function loadAll() {
+  try {
+    const meta = JSON.parse(localStorage.getItem('st-meta') || 'null');
+    if (!meta || !meta.startDate) return false;
+    const start = new Date(meta.startDate);
+    const today = new Date();
+    start.setHours(0,0,0,0); today.setHours(0,0,0,0);
+    currentDay = Math.min(Math.max(Math.floor((today - start) / 86400000) + 1, 1), 30);
+    for (let i = 1; i <= 30; i++) {
+      const d = JSON.parse(localStorage.getItem('st-day-' + i) || 'null');
+      if (d) logs[i] = d;
+    }
+    return true;
+  } catch { return false; }
+}
+
+function saveLog(day, entry) {
+  logs[day] = entry;
+  localStorage.setItem('st-day-' + day, JSON.stringify(entry));
+}
+
+window.onload = function() {
+  if (loadAll()) { showApp(); }
+};
+
+function startTracker() {
+  localStorage.setItem('st-meta', JSON.stringify({ startDate: new Date().toISOString().split('T')[0] }));
+  currentDay = 1; viewDay = 1;
+  showApp();
+}
+
+function showApp() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+  viewDay = currentDay;
+  renderAll();
+}
+
+// CALCULATIONS
+function getTotal(e) { if (!e) return 0; return (e.english||0)+(e.ai||0)+(e.gk||0); }
+
+function getStats() {
+  let totalDays=0, totalMins=0, streak=0, on=true;
+  for (let i=1;i<=currentDay;i++) { const m=getTotal(logs[i]); if(m>0){totalDays++;totalMins+=m;} }
+  for (let i=currentDay;i>=1;i--) { if(on&&getTotal(logs[i])>=DAILY_TARGET*0.7) streak++; else on=false; }
+  return {totalDays, totalMins, streak};
+}
+
+function getSkillTotal(s) { let t=0; for(let i=1;i<=30;i++){if(logs[i])t+=logs[i][s]||0;} return t; }
+function getWeekNum(d) { return Math.min(Math.ceil(d/7),4); }
+
+function renderAll() { renderHeader(); renderToday(); }
+
+function renderHeader() {
+  const s = getStats();
+  document.getElementById('hd-day').textContent = currentDay;
+  const wk = getWeekNum(currentDay);
+  document.getElementById('hd-week').textContent = `সপ্তাহ ${wk} · ${WEEK_LABELS[wk-1]}`;
+  document.getElementById('hd-streak').textContent = s.streak;
+  document.getElementById('hd-progress-label').textContent = `${currentDay}/৩০ দিন`;
+  document.getElementById('hd-progress-bar').style.width = Math.round((currentDay/30)*100)+'%';
+  document.getElementById('stat-days').textContent = s.totalDays;
+  document.getElementById('stat-hours').textContent = Math.round(s.totalMins/60*10)/10;
+  document.getElementById('stat-streak').textContent = s.streak;
+}
+
+function renderToday() {
+  document.getElementById('vd-num').textContent = viewDay;
+  const wk = getWeekNum(viewDay);
+  document.getElementById('vd-week').textContent = `সপ্তাহ ${wk} · ${WEEK_LABELS[wk-1]}`;
+  document.getElementById('vd-today-badge').style.display = viewDay===currentDay?'inline':'none';
+  const log = logs[viewDay]||{};
+  ['english','ai','gk'].forEach(s => {
+    document.getElementById('inp-'+s).value = log[s]||'';
+    updateSkillUI(s, log[s]||0);
+  });
+  document.getElementById('inp-note').value = log.note||'';
+  updateSummary();
+  const btn = document.getElementById('save-btn');
+  btn.className='save-btn'; btn.textContent='💾 আজকের লগ সেভ করুন';
+}
+
+function updateSkillUI(skill, val) {
+  const tgt = SKILL_TARGETS[skill];
+  const colors = {english:'#3B82F6',ai:'#8B5CF6',gk:'#10B981'};
+  const bgs = {english:'#EFF6FF',ai:'#F5F3FF',gk:'#ECFDF5'};
+  document.getElementById('pb-'+skill).style.width = Math.min((val/tgt)*100,100)+'%';
+  document.getElementById('inp-'+skill).style.borderColor = val>=tgt ? colors[skill] : '#E5E7EB';
+  document.getElementById('rem-'+skill).textContent = val>=tgt ? '✅ হয়েছে' : `${tgt-val} বাকি`;
+  const btns = document.getElementById('inp-'+skill).parentElement.nextElementSibling.querySelectorAll('.quick-btn');
+  btns.forEach(b => {
+    const bv = parseInt(b.textContent);
+    if(bv===val){ b.classList.add('selected'); b.style.borderColor=colors[skill]; b.style.background=bgs[skill]; b.style.color=colors[skill]; }
+    else { b.classList.remove('selected'); b.style.borderColor='#E5E7EB'; b.style.background='white'; b.style.color='#9CA3AF'; }
+  });
+}
+
+function updateSummary() {
+  const e=parseInt(document.getElementById('inp-english').value)||0;
+  const a=parseInt(document.getElementById('inp-ai').value)||0;
+  const g=parseInt(document.getElementById('inp-gk').value)||0;
+  const total=e+a+g;
+  const ds=document.getElementById('daily-summary');
+  ds.className='daily-summary '+(total>=DAILY_TARGET?'good':total>0?'mid':'low');
+  document.getElementById('ds-total').innerHTML=`${total} <span class="daily-mins-unit">মিনিট</span>`;
+  document.getElementById('ds-icon').textContent=total>=DAILY_TARGET?'✅':total>0?'⏳':'❌';
+}
+
+function updateSkillInput(skill) {
+  const val=parseInt(document.getElementById('inp-'+skill).value)||0;
+  updateSkillUI(skill,val); updateSummary();
+}
+
+function setQuick(skill,val) {
+  document.getElementById('inp-'+skill).value=val;
+  updateSkillUI(skill,val); updateSummary();
+}
+
+function saveDay() {
+  const entry={
+    english:parseInt(document.getElementById('inp-english').value)||0,
+    ai:parseInt(document.getElementById('inp-ai').value)||0,
+    gk:parseInt(document.getElementById('inp-gk').value)||0,
+    note:document.getElementById('inp-note').value,
+    savedAt:new Date().toISOString()
+  };
+  saveLog(viewDay,entry);
+  const btn=document.getElementById('save-btn');
+  btn.className='save-btn saved'; btn.textContent='✅ সেভ হয়েছে!';
+  setTimeout(()=>{btn.className='save-btn';btn.textContent='💾 আজকের লগ সেভ করুন';},2000);
+  renderHeader();
+}
+
+function changeViewDay(d) {
+  const n=viewDay+d;
+  if(n<1||n>currentDay)return;
+  viewDay=n; renderToday();
+}
+
+function switchTab(tab) {
+  ['today','progress','calendar'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden',t!==tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active',['today','progress','calendar'][i]===tab);
+  });
+  if(tab==='progress') renderProgress();
+  if(tab==='calendar') renderCalendar();
+}
+
+function renderProgress() {
+  const s=getStats();
+  [{id:'english',tgt:40},{id:'ai',tgt:50},{id:'gk',tgt:30}].forEach(({id,tgt})=>{
+    const total=getSkillTotal(id), t30=tgt*30;
+    const pct=Math.round((total/t30)*100);
+    const avg=s.totalDays>0?Math.round(total/s.totalDays):0;
+    document.getElementById('prog-pct-'+id).textContent=pct+'%';
+    document.getElementById('prog-pb-'+id).style.width=Math.min(pct,100)+'%';
+    document.getElementById('prog-total-'+id).textContent=Math.round(total/60*10)/10+' ঘণ্টা';
+    document.getElementById('prog-avg-'+id).textContent=avg+' মি/দিন';
+  });
+  const wb=document.getElementById('weekly-breakdown'); wb.innerHTML='';
+  for(let wk=1;wk<=4;wk++){
+    const st=(wk-1)*7+1, en=Math.min(wk*7,30);
+    let wMins=0,wDays=0;
+    for(let d=st;d<=en;d++){const m=getTotal(logs[d]);if(m>0){wMins+=m;wDays++;}}
+    const isCur=getWeekNum(currentDay)===wk, isPast=getWeekNum(currentDay)>wk;
+    const op=!isPast&&!isCur?0.35:1, color=isPast?'#10B981':'#4F46E5';
+    const pct=Math.min((wMins/(DAILY_TARGET*7))*100,100);
+    wb.innerHTML+=`<div class="week-row" style="opacity:${op}">
+      <div class="week-row-header">
+        <span class="week-name" style="font-weight:${isCur?700:400};color:${isCur?'#4F46E5':'#374151'}">${isCur?'▶ ':''}সপ্তাহ ${wk}: ${WEEK_LABELS[wk-1]}</span>
+        <span class="week-stats">${wDays}/7 দিন · ${Math.round(wMins/60*10)/10}ঘণ্টা</span>
+      </div>
+      <div class="pbar-wrap" style="background:#E5E7EB;height:6px;"><div class="pbar-fill" style="background:${color};width:${pct}%"></div></div>
+    </div>`;
+  }
+  const streak=s.streak;
+  document.getElementById('motive-icon').textContent=streak>=7?'🏆':streak>=3?'🔥':'💪';
+  document.getElementById('motive-text').textContent=streak>=7?`অসাধারণ! ${streak} দিন ধরে অবিরাম চলছে!`:streak>=3?`দারুণ! ${streak} দিনের streak — থামবেন না!`:'প্রতিদিন একটু একটু করে এগিয়ে যান — ধারাবাহিকতাই সাফল্যের চাবিকাঠি।';
+}
+
+function renderCalendar() {
+  const grid=document.getElementById('cal-grid'); grid.innerHTML='';
+  for(let d=1;d<=30;d++){
+    const log=logs[d], mins=getTotal(log);
+    const isToday=d===currentDay, isFuture=d>currentDay;
+    const done=mins>=DAILY_TARGET, partial=mins>0&&mins<DAILY_TARGET;
+    const bg=isFuture?'#F3F4F6':done?'#10B981':partial?'#FCD34D':'#FCA5A5';
+    const color=isFuture?'#D1D5DB':done?'white':'#374151';
+    const border=isToday?'2px solid #4F46E5':'2px solid transparent';
+    const sub=isFuture?'':done?'✓':partial?mins+'m':'–';
+    grid.innerHTML+=`<button class="cal-day" onclick="calClick(${d})" style="background:${bg};color:${color};border:${border};font-weight:${isToday?800:600}"><span>${d}</span><span class="sub">${sub}</span></button>`;
+  }
+  const rn=document.getElementById('recent-notes'); rn.innerHTML=''; let count=0;
+  for(let d=currentDay;d>=1;d--){
+    if(logs[d]&&logs[d].note&&count<5){
+      rn.innerHTML+=`<div class="note-item"><div class="note-item-day">দিন ${d}</div><div class="note-item-text">${logs[d].note}</div></div>`;
+      count++;
+    }
+  }
+  if(count===0) rn.innerHTML='<div class="empty-notes">এখনও কোনো নোট নেই।</div>';
+}
+
+function calClick(day) { viewDay=day; switchTab('today'); renderToday(); }
+</script>
+</body>
+</html>
